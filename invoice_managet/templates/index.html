@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Facturas - Subir y Procesar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1D4ED8; /* Azul Marino (Coherente con los correos) */
+            --primary-hover: #1E40AF;
+            --secondary-color: #F3F4F6; /* Gris más suave (Coherente con los correos) */
+            --text-color: #2D3748;
+            --light-text-color: #718096;
+            --background-color: #F7FAFC;
+            --card-background: #FFFFFF;
+            --border-color: #E5E7EB; /* Borde más suave */
+            --success-color: #10B981;
+            --error-color: #EF4444;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* ------------------------------------------------ */
+        /* NUEVO LAYOUT HORIZONTAL (MAIN WRAPPER) */
+        /* ------------------------------------------------ */
+        .main-wrapper {
+            display: flex;
+            gap: 20px; /* Espacio entre las dos columnas */
+            width: 95%;
+            max-width: 1100px; /* Ancho máximo para el diseño de doble columna */
+        }
+
+        .card {
+            background: var(--card-background);
+            padding: 30px; /* Reducido un poco para doble columna */
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            flex: 1; /* Permite que ambas tarjetas ocupen espacio igual */
+            min-width: 300px;
+            text-align: center;
+            box-sizing: border-box;
+            transition: transform 0.3s ease-in-out;
+            margin: 0;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* ------------------------------------------------ */
+        /* ESTILOS DE COMPONENTES ADAPTADOS */
+        /* ------------------------------------------------ */
+
+        h2 {
+            color: var(--text-color);
+            margin-bottom: 15px;
+            font-size: 1.6em; /* Un poco más pequeño para caber en la columna */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        h2 .icon {
+            font-size: 1.2em;
+            color: var(--primary-color);
+        }
+
+        p.description {
+            color: var(--light-text-color);
+            margin-bottom: 25px;
+            font-size: 0.9em;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        input[type="file"] {
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            background-color: var(--secondary-color);
+            color: var(--light-text-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-label:hover {
+            border-color: var(--primary-color);
+            background-color: #EBEBEB; /* Ligeramente más oscuro al pasar el mouse */
+        }
+
+        .file-input-label .upload-icon {
+            font-size: 3em;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .file-input-label strong {
+            color: var(--primary-color);
+            display: block;
+            margin-top: 5px;
+        }
+
+        .file-name {
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            word-wrap: break-word;
+            background-color: #f9fafb; 
+            color: var(--text-color);
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+            font-size: 0.85em;
+            max-height: 400px; 
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        #result.loading {
+            background-color: #f9fafb;
+            color: var(--light-text-color);
+            text-align: center;
+        }
+
+        #result.success {
+            border-left: 5px solid var(--success-color);
+        }
+
+        #result.error {
+            border-left: 5px solid var(--error-color);
+            color: var(--error-color);
+        }
+
+        pre {
+            margin: 0;
+        }
+        @media (max-width: 900px) {
+            .main-wrapper {
+                flex-direction: column; 
+                gap: 30px;
+            }
+
+            .card {
+                padding: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="card upload-card">
+            <h2>Subir Documento</h2>
+            <p class="description">Selecciona un archivo PDF, PNG o JPG/JPEG para que sea procesado por el OCR.</p>
+            
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="file-upload-wrapper">
+                    <input type="file" name="file" id="fileInput" accept=".pdf, .png, .jpg, .jpeg" required>
+                    <label for="fileInput" class="file-input-label">
+                        <span class="upload-icon">⬆️</span>
+                        Arrastra tu archivo aquí o <strong>haz clic para seleccionar</strong>
+                        <span class="file-name" id="fileName">No se ha seleccionado ningún archivo.</span>
+                    </label>
+                </div>
+                <button type="submit">Procesar Documento</button>
+            </form>
+        </div>
+
+        <div class="card result-card">
+            <h2>Resultado de Procesamiento</h2>
+            <p class="description">Una vez procesado, aquí verás el log de extracción del OCR y los datos finales.</p>
+            
+            <div id="result" class="loading">
+                Esperando subida...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const fileInput = document.getElementById('fileInput');
+            const fileNameSpan = document.getElementById('fileName');
+            const resultDiv = document.getElementById('result');
+            const uploadForm = document.getElementById('uploadForm');
+
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files.length > 0) {
+                    fileNameSpan.textContent = fileInput.files[0].name;
+                } else {
+                    fileNameSpan.textContent = 'No se ha seleccionado ningún archivo.';
+                }
+            });
+
+            uploadForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                resultDiv.innerHTML = "Procesando, por favor espere...";
+                resultDiv.className = 'loading'; // Reset class
+
+                const formData = new FormData();
+                
+                if (fileInput.files.length === 0) {
+                    resultDiv.innerHTML = '<strong>Error:</strong> Por favor, selecciona un archivo antes de procesar.';
+                    resultDiv.className = 'error';
+                    return;
+                }
+
+                formData.append('file', fileInput.files[0]);
+
+                try {
+                    const response = await fetch('/api/v1/invoice/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        resultDiv.innerHTML = `
+                            <strong>Respuesta del Servidor (${response.status} - OK):</strong><br>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        `;
+                        resultDiv.className = 'success';
+                    } else {
+                        resultDiv.innerHTML = `
+                            <strong>Error del Servidor (${response.status}):</strong><br>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        `;
+                        resultDiv.className = 'error';
+                    }
+
+                } catch (error) {
+                    resultDiv.innerHTML = `
+                        <strong>Error de Conexión:</strong> El servidor Flask no está corriendo o hay un problema de red.<br>
+                        <pre>${error.message}</pre>
+                    `;
+                    resultDiv.className = 'error';
+                    console.error('Error:', error);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

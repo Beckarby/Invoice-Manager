@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprobación de Factura - {{ invoice.invoice_number }}</title>
+    <style>
+        /* Estilos Prettier (Premium/Elegantes) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f3f4f6; 
+            color: #2d3748;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+            width: 100% !important;
+        }
+        table { border-collapse: collapse; }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        .header {
+            background-color: #1D4ED8; /* Azul Marino */
+            padding: 35px 30px;
+            text-align: center;
+            color: #ffffff;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800; 
+            letter-spacing: -0.5px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .content p {
+            line-height: 1.7;
+            margin-bottom: 20px;
+            color: #4a5568;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            border: 1px solid #e5e7eb; 
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .data-table th, .data-table td {
+            text-align: left;
+            padding: 14px 18px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        .data-table th {
+            background-color: #f9fafb;
+            font-weight: 700;
+            color: #2d3748;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+        }
+        .button-group {
+            text-align: center;
+            margin-top: 35px;
+            margin-bottom: 20px;
+        }
+        .button {
+            display: inline-block;
+            padding: 14px 30px;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            color: #ffffff !important;
+            margin: 0 10px;
+            font-size: 16px;
+            line-height: 1.5;
+            border: none;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06); 
+            -webkit-transition: all 0.2s ease;
+            transition: all 0.2s ease;
+        }
+        .approve-btn { background-color: #10B981; }
+        .approve-btn:hover { 
+            background-color: #059669;
+            transform: translateY(-2px);
+        } 
+        .reject-btn { background-color: #EF4444; }
+        .reject-btn:hover { 
+            background-color: #DC2626;
+            transform: translateY(-2px);
+        } 
+        .footer {
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #718096;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 20px;
+        }
+        @media only screen and (max-width: 600px) {
+            .container {
+                width: 100% !important;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            .content {
+                padding: 20px;
+            }
+            .header {
+                border-radius: 0;
+            }
+            .button {
+                display: block;
+                margin: 10px auto;
+                width: 90%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <center style="width: 100%; background-color: #f3f4f6;">
+        <table class="container" role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
+            <tr>
+                <td>
+                    <div class="header">
+                        <h1>🔔 Aprobación de Factura</h1>
+                    </div>
+                    <div class="content">
+                        <p>Estimado aprobador,</p>
+                        <p>Se ha procesado una nueva factura que requiere su acción inmediata. Revise los detalles a continuación y proceda a aprobar o rechazar.</p>
+
+                        <table class="data-table" role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
+                            <thead>
+                                <tr>
+                                    <th colspan="2">Información Clave de la Factura</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Proveedor</td>
+                                    <td><strong>{{ invoice.provider }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Número de Factura</td>
+                                    <td><strong>{{ invoice.invoice_number }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Fecha de Emisión</td>
+                                    <td><strong>{{ invoice.issue_date }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Monto Total</td>
+                                    <td><strong>{{ invoice.total_amount }}</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="text-align: center;">Haga clic en una de las opciones para registrar su decisión:</p>
+                        
+                        <div class="button-group">
+                            <a href="{{ approve_url }}" class="button approve-btn" target="_blank">✅ Aprobar Factura</a>
+                            <a href="{{ reject_url }}" class="button reject-btn" target="_blank">❌ Rechazar Factura</a>
+                        </div>
+                        </div>
+                    <div class="footer">
+                        <p>&copy; 2025 TLAS COMP. Todos los derechos reservados.</p>
+                        <p>Este correo es generado automáticamente. Por favor, no responda a este mensaje.</p>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </center>
+</body>
+</html>
